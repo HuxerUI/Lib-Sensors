@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Sensors Preview
+Exec=example_sensors
+Icon=example_sensors
+Categories=Utility;
+Terminal=false

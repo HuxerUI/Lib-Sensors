@@ -1,0 +1,69 @@
+[package]
+name     = "Sensors"
+version  = "0.1.0"
+standard = "c++23"
+
+# The library's public identity. huxerui.rules derives the resource namespace from it the way the CMake
+# declaration does, so both declarations project the same library. `name`, `id`, and `namespace` are the
+# identity `huxerui platform add` gives to the platform packages it writes.
+[package.metadata.huxerui]
+library   = "HuxerUI::Sensors"
+resources = "resources"
+name      = "Sensors"
+id        = "org.huxerui.lib.sensors"
+namespace = "huxerui::sensors"
+# The headers are exported as the module `Sensors` too, named after the package: huxerui.rules
+# generates its interface, the [lib] path below, from the names they declare in `namespace`. Macros importers
+# need are mapped by hand in a `Sensors.macros` unit, modules/macros.cppm. `cpp_modules_gen = false`
+# keeps a hand-written interface instead.
+# cpp_modules_gen = true
+
+[dependencies]
+huxerui.huxerui = "0.5.5"
+
+[targets.huxerui_sensors]
+kind = "lib"
+
+# The module an mcpp consumer imports; a CMake consumer includes the headers.
+[lib]
+path = "modules/Sensors.cppm"
+
+[build]
+# huxerui.rules selects the sources and transforms composables.
+sources      = []
+include_dirs = ["include"]
+
+[target.'cfg(env = "android")'.build]
+sources = ["platform/android/src/main/cpp/sensors_android.cpp"]
+
+[target.'cfg(env = "android")'.runtime]
+libraries = ["android", "dl"]
+
+[target.'cfg(os = "ios")'.build]
+sources = ["platform/ios/src/sensors_ios.mm"]
+cxxflags = ["-fobjc-arc"]
+
+[target.'cfg(os = "ios")'.runtime]
+frameworks = ["CoreMotion", "CoreLocation"]
+
+[target.'cfg(os = "emscripten")'.build]
+sources = ["platform/web/src/sensors_web.cpp"]
+
+[target.'cfg(os = "windows")'.build]
+sources = ["platform/windows/src/sensors_windows.cpp"]
+defines = ["NOMINMAX", "WIN32_LEAN_AND_MEAN"]
+
+[target.'cfg(os = "windows")'.runtime]
+libraries = ["runtimeobject"]
+
+[target.'cfg(os = "macos")'.build]
+sources = ["platform/macos/src/sensors_macos.cpp"]
+
+[target.'cfg(os = "macos")'.runtime]
+frameworks = ["CoreFoundation", "IOKit"]
+
+[target.'cfg(all(os = "linux", not(env = "android")))'.build]
+sources = ["platform/linux/src/sensors_linux.cpp", "platform/linux/src/sensor_proxy.cpp"]
+
+[target.'cfg(all(os = "linux", not(env = "android")))'.xlings.workspace]
+"xim:glib" = "2.88.3"
